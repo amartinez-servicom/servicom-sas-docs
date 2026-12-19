@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://schema.buildwithfern.dev/docs-yml.json
+
+instances:
+  - url: servicom-sas.docs.buildwithfern.com
+title: Servicom SAS | Documentation
+layout:
+  searchbar-placement: header
+  page-width: full
+navigation:
+  - api: Servicom · API del sistema (postes SOS, PBX, panel)
+    slug: servicom-api-del-sistema-postes-sos-pbx-panel
+    flattened: false
+    layout:
+      - 3.2 · Requerimientos funcionales y de integración al SCADA:
+          summary: docs/pages/3-2-requerimientos-funcionales-y-de-integraci-n-al-scada-overview.mdx
+      - 3.2 · Datos que los SOS deben reportar al SCADA:
+          summary: docs/pages/3-2-datos-que-los-sos-deben-reportar-al-scada-overview.mdx
+    summary: docs/pages/collection-overview.mdx
+colors:
+  accent-primary:
+    light: "#0070E0"
+    dark: "#51A2FF"
+  background:
+    light: "#F7FBFE"
+    dark: "#00060B"
+  border:
+    light: "#C8D0D8"
+    dark: "#252D35"
+theme:
+  page-actions: toolbar
+  footer-nav: minimal
+logo:
+  dark: docs/assets/logo-dark.png
+  light: docs/assets/logo-light.png
+  height: 20
+favicon: docs/assets/favicon.svg
+css:
+  - styles.css
+  - docs/assets/onboarding-theme.css
+typography:
+  headingsFont:
+    name: Inter
+  bodyFont:
+    name: Inter

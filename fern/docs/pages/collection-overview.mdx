@@ -1,0 +1,47 @@
+---
+title: Overview
+---
+
+# API del sistema Servicom: postes SOS, PBX y panel de monitoreo
+
+Colección con los endpoints HTTP necesarios para la **integración con el SCADA** del subsistema SOS  
+Cada petición incluye  
+descripción, parámetros, ejemplos de respuesta y los errores posibles.
+
+## Requisitos para probar
+
+- Acceso de red a `https://appnc.servicom.tech` y a `https://pbxnc.servicom.tech` (carpeta 07).
+    
+- **Usuario y contraseña del panel** (para las peticiones 🔐).
+    
+- **Usuario y contraseña web del teléfono del poste** (carpeta 08).
+    
+
+Servicom entrega estos datos por un canal aparte; no van incluidos en la colección.
+
+## Cómo usarla
+
+1. Importe el archivo en Postman (**Import → File**).
+    
+2. Complete las **variables de la colección** (pestaña _Variables_):
+    - `base_url`: `https://appnc.servicom.tech`.
+        
+    - `usuario` / `clave`: usuario del panel.
+        
+    - `poste_ip`, `poste_user`, `poste_pass`: teléfono del poste; `poste_id_s` se obtiene con _08 · Login en el equipo_.
+        
+3. Para lo que requiere sesión, ejecute primero **01 · Login**. Postman guarda la cookie automáticamente.
+    
+
+## Convenciones
+
+- 🔐 = requiere sesión del panel (cookie `PHPSESSID`).
+    
+- ⚠️ = acción que modifica datos, equipos o llamadas en producción. Úsela con cuidado.
+    
+- Muchos endpoints responden **HTTP 200** e indican el error en el cuerpo  
+    (`error`, `status: 0`, `success: false`, `ok: false`). Los que usan otros códigos lo indican en sus ejemplos.
+    
+- Fechas en hora de Colombia (`America/Bogota`), formato `YYYY-MM-DD` o `YYYY-MM-DD HH:MM:SS`.
+    
+- Identificador de poste: `SOS_` (ej. `SOS_402`). Extensión SIP del poste: primer dígito + número (`4402`).

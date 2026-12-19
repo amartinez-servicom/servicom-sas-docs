@@ -1,0 +1,10 @@
+{
+  "desiredContentHash": "e790f4ef0f3d93577c4e88b879a34cc6b24160a527c480bc1bcaedc2fd164ef9",
+  "docsUrl": "https://servicom-sas.docs.buildwithfern.com",
+  "starter": {
+    "repoOwner": "fern-api",
+    "repoName": "docs-starter-internal",
+    "commitSha": "572bf89d934c52de747c1fad185136827eeb0ce7",
+    "label": "2026-11-19-layout3-centered-tabs"
+  }
+}
