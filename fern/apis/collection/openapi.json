@@ -12,6 +12,18 @@
     {
       "name": "3.2 · Datos que los SOS deben reportar al SCADA",
       "description": "Un elemento por cada dato de la lista del documento. Varios datos salen del mismo endpoint: en cada petición se indica el campo."
+    },
+    {
+      "name": "Duración de llamadas",
+      "description": "Duración máxima (en segundos) que puede durar una llamada en la central. Estos scripts están en el servidor de la PBX. No requieren autenticación."
+    },
+    {
+      "name": "Llamada entre dos extensiones",
+      "description": "Origina una llamada vía ARI: primero timbra la extensión ORIGEN y, cuando contesta, la central marca al DESTINO por el dialplan (contexto cos-all). Sirve para extensiones SIP (postes) y PJSIP (WebRTC).\n\nRequiere sesión iniciada en el panel (cookie PHPSESSID)."
+    },
+    {
+      "name": "Bloqueo de extensiones",
+      "description": "Scripts en el servidor de la PBX. No requieren autenticación. El desbloqueo (unblock_ext.php) está en la sección 3.2 · Datos que los SOS deben reportar al SCADA."
     }
   ],
   "paths": {
@@ -5643,6 +5655,1007 @@
           "3.2 · Datos que los SOS deben reportar al SCADA"
         ],
         "x-fern-sdk-method-name": "Reporte de fallas diarias, semanal y mensual · disponibilidad"
+      }
+    },
+    "/get_call_duration.php": {
+      "get": {
+        "tags": [
+          "Duración de llamadas"
+        ],
+        "summary": "Get call duration",
+        "servers": [
+          {
+            "url": "https://pbxnc.servicom.tech"
+          }
+        ],
+        "description": "Devuelve la duración máxima configurada actualmente (segundos).\n\nCualquier `status` distinto de `ok` indica que no se pudo leer la configuración.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "max_duration": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": "ok",
+                      "max_duration": 300
+                    },
+                    "summary": "200 · OK"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getGet_call_duration.php",
+        "x-fern-sdk-group-name": [
+          "Duración de llamadas"
+        ],
+        "x-fern-sdk-method-name": "Get call duration"
+      }
+    },
+    "/set_call_duration.php": {
+      "post": {
+        "tags": [
+          "Duración de llamadas"
+        ],
+        "summary": "Set call duration ⚠️",
+        "servers": [
+          {
+            "url": "https://pbxnc.servicom.tech"
+          }
+        ],
+        "description": "Cambia la duración máxima de las llamadas.\n\nBody JSON: `max_duration` (entero, segundos, >= 1).\n\nEn error, `status` es distinto de `ok` y `message` trae el motivo. Verificar después con *Get call duration*.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "max_duration"
+                ],
+                "properties": {
+                  "max_duration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Duración máxima en segundos."
+                  }
+                }
+              },
+              "example": {
+                "max_duration": 300
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": "ok",
+                      "message": "Duración actualizada"
+                    },
+                    "summary": "200 · OK"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postSet_call_duration.php",
+        "x-fern-sdk-group-name": [
+          "Duración de llamadas"
+        ],
+        "x-fern-sdk-method-name": "Set call duration ⚠️"
+      }
+    },
+    "/devices/html/originate_call.php": {
+      "post": {
+        "tags": [
+          "Llamada entre dos extensiones"
+        ],
+        "summary": "Originate call (POST) 🔐 ⚠️",
+        "servers": [
+          {
+            "url": "https://appnc.servicom.tech"
+          }
+        ],
+        "description": "Origina una llamada: timbra la extensión `origen` y, cuando contesta, marca al `destino`.\n\nParámetros (form-urlencoded en POST, o query string en GET): `origen` y `destino` (requeridos), `nombre` y `timeout` (opcionales, 5..120, por defecto 30).\n\nEl `id` de la respuesta sirve para colgar con *Hangup call* (`hangup_call.php?id=...`).\n\nRequiere la cookie `PHPSESSID` de una sesión iniciada en el panel.",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "PHPSESSID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Cookie de una sesión iniciada en el panel."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "origen",
+                  "destino"
+                ],
+                "properties": {
+                  "origen": {
+                    "type": "string",
+                    "example": "101",
+                    "description": "Extensión que timbra primero. Numérica, 2-6 dígitos. Debe estar en línea."
+                  },
+                  "destino": {
+                    "type": "string",
+                    "example": "202",
+                    "description": "Extensión a la que se llama cuando el origen contesta. Numérica, 2-6 dígitos, distinta del origen."
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "example": "Centro de control",
+                    "description": "(Opcional) Nombre del identificador de llamada. Por defecto, el número de origen."
+                  },
+                  "timeout": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 120,
+                    "default": 30,
+                    "description": "(Opcional) Segundos que timbra el origen, de 5 a 120. Por defecto 30."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "success": true,
+                      "action": "originate",
+                      "origen": "101",
+                      "destino": "202",
+                      "id": "1734541234.123",
+                      "channel": "Local/101@cos-all-00000001;1"
+                    },
+                    "summary": "200 · OK"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan origen/destino, no numéricas o iguales",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "400_Parámetros_inválidos": {
+                    "value": {
+                      "success": false,
+                      "error": "Parámetros inválidos"
+                    },
+                    "summary": "400 · Parámetros inválidos"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión no iniciada o expirada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "401_Sin_sesión": {
+                    "value": {
+                      "success": false,
+                      "error": "Sesión no iniciada"
+                    },
+                    "summary": "401 · Sin sesión"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La extensión origen no existe en la central",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "404_No_existe": {
+                    "value": {
+                      "success": false,
+                      "error": "La extensión origen no existe"
+                    },
+                    "summary": "404 · No existe"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La extensión origen no está conectada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "409_Origen_desconectado": {
+                    "value": {
+                      "success": false,
+                      "error": "La extensión origen 101 no está conectada",
+                      "estado_origen": "offline"
+                    },
+                    "summary": "409 · Origen desconectado"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Fallo de comunicación con ARI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "502_Error_ARI": {
+                    "value": {
+                      "success": false,
+                      "error": "Fallo de comunicación con ARI"
+                    },
+                    "summary": "502 · Error ARI"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postDevicesHtmlOriginate_call.php",
+        "x-fern-sdk-group-name": [
+          "Llamada entre dos extensiones"
+        ],
+        "x-fern-sdk-method-name": "Originate call (POST) 🔐 ⚠️"
+      },
+      "get": {
+        "tags": [
+          "Llamada entre dos extensiones"
+        ],
+        "summary": "Originate call (GET) 🔐 ⚠️",
+        "servers": [
+          {
+            "url": "https://appnc.servicom.tech"
+          }
+        ],
+        "description": "Igual que la versión POST, con los parámetros en la query string.\n\nOrigina una llamada: timbra la extensión `origen` y, cuando contesta, marca al `destino`.\n\nParámetros (form-urlencoded en POST, o query string en GET): `origen` y `destino` (requeridos), `nombre` y `timeout` (opcionales, 5..120, por defecto 30).\n\nEl `id` de la respuesta sirve para colgar con *Hangup call* (`hangup_call.php?id=...`).\n\nRequiere la cookie `PHPSESSID` de una sesión iniciada en el panel.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "origen",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "101",
+            "description": "Extensión que timbra primero. Numérica, 2-6 dígitos. Debe estar en línea."
+          },
+          {
+            "in": "query",
+            "name": "destino",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "202",
+            "description": "Extensión a la que se llama cuando el origen contesta. Numérica, 2-6 dígitos, distinta del origen."
+          },
+          {
+            "in": "query",
+            "name": "nombre",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Centro de control",
+            "description": "(Opcional) Nombre del identificador de llamada. Por defecto, el número de origen."
+          },
+          {
+            "in": "query",
+            "name": "timeout",
+            "schema": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 120,
+              "default": 30
+            },
+            "example": 30,
+            "description": "(Opcional) Segundos que timbra el origen, de 5 a 120. Por defecto 30."
+          },
+          {
+            "in": "cookie",
+            "name": "PHPSESSID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Cookie de una sesión iniciada en el panel."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "success": true,
+                      "action": "originate",
+                      "origen": "101",
+                      "destino": "202",
+                      "id": "1734541234.123",
+                      "channel": "Local/101@cos-all-00000001;1"
+                    },
+                    "summary": "200 · OK"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan origen/destino, no numéricas o iguales",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "400_Parámetros_inválidos": {
+                    "value": {
+                      "success": false,
+                      "error": "Parámetros inválidos"
+                    },
+                    "summary": "400 · Parámetros inválidos"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión no iniciada o expirada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "401_Sin_sesión": {
+                    "value": {
+                      "success": false,
+                      "error": "Sesión no iniciada"
+                    },
+                    "summary": "401 · Sin sesión"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La extensión origen no existe en la central",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "404_No_existe": {
+                    "value": {
+                      "success": false,
+                      "error": "La extensión origen no existe"
+                    },
+                    "summary": "404 · No existe"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La extensión origen no está conectada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "409_Origen_desconectado": {
+                    "value": {
+                      "success": false,
+                      "error": "La extensión origen 101 no está conectada",
+                      "estado_origen": "offline"
+                    },
+                    "summary": "409 · Origen desconectado"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Fallo de comunicación con ARI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "destino": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "estado_origen": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "502_Error_ARI": {
+                    "value": {
+                      "success": false,
+                      "error": "Fallo de comunicación con ARI"
+                    },
+                    "summary": "502 · Error ARI"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getDevicesHtmlOriginate_call.php",
+        "x-fern-sdk-group-name": [
+          "Llamada entre dos extensiones"
+        ],
+        "x-fern-sdk-method-name": "Originate call (GET) 🔐 ⚠️"
+      }
+    },
+    "/devices/html/hangup_call.php": {
+      "get": {
+        "tags": [
+          "Llamada entre dos extensiones"
+        ],
+        "summary": "Hangup call 🔐 ⚠️",
+        "servers": [
+          {
+            "url": "https://appnc.servicom.tech"
+          }
+        ],
+        "description": "Cuelga el canal creado por *Originate call*. Use el `id` devuelto por Originate call.\n\nRequiere la cookie `PHPSESSID` de una sesión iniciada en el panel.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1734541234.123",
+            "description": "id del canal devuelto por Originate call."
+          },
+          {
+            "in": "cookie",
+            "name": "PHPSESSID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Cookie de una sesión iniciada en el panel."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "success": true
+                    },
+                    "summary": "200 · OK"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getDevicesHtmlHangup_call.php",
+        "x-fern-sdk-group-name": [
+          "Llamada entre dos extensiones"
+        ],
+        "x-fern-sdk-method-name": "Hangup call 🔐 ⚠️"
+      }
+    },
+    "/block_ext.php": {
+      "get": {
+        "tags": [
+          "Bloqueo de extensiones"
+        ],
+        "summary": "Block extension ⚠️",
+        "servers": [
+          {
+            "url": "https://pbxnc.servicom.tech"
+          }
+        ],
+        "description": "Bloquea una extensión en la central.\n\nResponde HTTP 200 también en error: revise `success`. Verificar después con *Get blocked extensions*.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ext",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1000",
+            "description": "Extensión a bloquear (numérica)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "success": true
+                    },
+                    "summary": "200 · OK"
+                  },
+                  "200_Extensión_inválida": {
+                    "value": {
+                      "success": false,
+                      "error": "Extensión inválida"
+                    },
+                    "summary": "200 · Extensión inválida"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getBlock_ext.php",
+        "x-fern-sdk-group-name": [
+          "Bloqueo de extensiones"
+        ],
+        "x-fern-sdk-method-name": "Block extension ⚠️"
+      }
+    },
+    "/get_blocked_ext.php": {
+      "get": {
+        "tags": [
+          "Bloqueo de extensiones"
+        ],
+        "summary": "Get blocked extensions",
+        "servers": [
+          {
+            "url": "https://pbxnc.servicom.tech"
+          }
+        ],
+        "description": "Lista las extensiones bloqueadas actualmente. Sin parámetros.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "extensions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "success": true,
+                      "extensions": [
+                        "1000"
+                      ],
+                      "count": 1
+                    },
+                    "summary": "200 · OK"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getGet_blocked_ext.php",
+        "x-fern-sdk-group-name": [
+          "Bloqueo de extensiones"
+        ],
+        "x-fern-sdk-method-name": "Get blocked extensions"
       }
     }
   },
